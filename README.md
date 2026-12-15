@@ -79,3 +79,19 @@ Keep the customer-facing kiosk signed out of staff accounts. On its iPad, open `
 On the staff iPad or another staff device, open `http://<laptop-ip>:8765` and sign in as a cashier. Open **Table orders** to see both table and kiosk orders. New orders refresh automatically while the browser is open. Before payment, open **Kitchen ticket → Print kitchen ticket** for the prep slip. Open the same order, record payment, and tap **Print customer receipt** for the second slip. After payment the receipt also has a **Kitchen copy** button. Each printout opens a separate system print dialog, where staff can choose one shared printer or two separate printers. Unpaid kitchen tickets contain quantities and item names without pricing.
 
 The manager signs in on their own laptop or device at the same server address. All devices share the same orders and sales through the server. A dedicated customer iPad and a dedicated cashier iPad need two devices. With one iPad, use it for the customer kiosk and run the cashier on a laptop.
+
+## Host one café online
+
+The repository includes a [Render Blueprint](https://render.com/docs/infrastructure-as-code) for a single HTTPS service in Frankfurt with a persistent SQLite disk. Use one Blueprint and database per café. The Blueprint starts with an empty menu for a new café.
+
+1. Sign in to Render, choose **New → Blueprint**, and connect this GitHub repository. Review the service and persistent disk charges before creating the Blueprint.
+2. When prompted for environment secrets, create two different passwords of 16–128 characters for `CAFE_MANAGER_PASSWORD` and `CAFE_CASHIER_PASSWORD`. Enter them in Render's private fields. The initial account names are `manager` and `cashier`. After the first sign-in, named staff accounts can be created under **Staff**.
+3. After the service is healthy, use its HTTPS address for both manager and cashier. Open `/menu` for the public menu and `/menu?kiosk=1` for the customer tablet. Enable ordering in **Digital menu** only when staff are ready to accept orders. Printer selection remains on the cashier iPad or laptop.
+4. For a custom domain, attach it in Render and set `CAFE_PUBLIC_URL` to the exact HTTPS origin the café will use, for example `https://pos.example.com`. Host the app and customer menu on that same origin.
+5. Before deploying a new version, make a backup from the service's Shell using `python update.py --backup-only`. Keep an encrypted or access-controlled copy outside the persistent disk. Deploy a reviewed Git commit manually at a quiet time. Updates continue to use the same disk. Treat a backup as confidential because it contains staff password hashes and café data.
+
+The manager dashboard works remotely, and a hosted register needs an internet connection during service. The existing local café stays usable separately. For a live café with existing accounts and sales, plan a controlled SQLite migration before switching devices. Keep the source database until the destination's staff accounts, menu, latest sale and inventory have been verified.
+
+### Self-hosting with Docker
+
+The Dockerfile runs the app as UID/GID 10001. Mount an existing writable persistent directory and give that user access. Set `CAFE_HOSTED=1`, `CAFE_DB` to an absolute path in the mount, `CAFE_BACKUPS` to a persistent backup path, `CAFE_PUBLIC_URL` to your HTTPS origin, and the two initial passwords as runtime secrets. Set `PORT` to the internal port (default 8765). Route the public domain through an HTTPS reverse proxy and keep the raw app port private. Run one server instance per SQLite disk.

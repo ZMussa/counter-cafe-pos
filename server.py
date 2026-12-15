@@ -10,6 +10,8 @@ import getpass
 import secrets
 import sqlite3
 import time
+import threading
+from collections import defaultdict, deque
 from contextlib import closing
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +19,29 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
+HOSTED = os.environ.get('CAFE_HOSTED') == '1'
+PUBLIC_ORIGIN = (os.environ.get('CAFE_PUBLIC_URL') or os.environ.get('RENDER_EXTERNAL_URL','')).rstrip('/')
+RATE_LOCK = threading.Lock()
+ATTEMPTS = defaultdict(deque)
+
+
+def admit(scope, key, limit, window):
+    """Keep abuse limits bounded in memory for a single hosted instance."""
+    now = time.monotonic()
+    with RATE_LOCK:
+        events = ATTEMPTS[(scope,key)]
+        while events and events[0] <= now-window:
+            events.popleft()
+        if len(events) >= limit:
+            return False
+        events.append(now)
+        return True
+
+
+def session_cookie(token, lifetime):
+    secure = '; Secure' if HOSTED else ''
+    return f'cafe={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={lifetime}{secure}'
+
 def database_path():
     configured = os.environ.get('CAFE_DB')
     if configured:
@@ -181,7 +206,38 @@ def submit_ticket(db, data):
         require(db.execute('SELECT 1 FROM product WHERE id=? AND active=1',(item,)).fetchone(),'An item is no longer available.')
     return db.execute('INSERT INTO ticket(created,table_name,cart,service) VALUES (?,?,?,?)',(int(time.time()),table,json.dumps(cart),service)).lastrowid
 
+class HostedServer(ThreadingHTTPServer):
+    def __init__(self, address, handler):
+        self.connections = threading.BoundedSemaphore(32)
+        super().__init__(address, handler)
+
+    def process_request(self, request, address):
+        if not self.connections.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request,address)
+        except BaseException:
+            self.connections.release()
+            raise
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request,address)
+        finally:
+            self.connections.release()
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 15
+
+    def end_headers(self):
+        if HOSTED:
+            self.send_header('X-Content-Type-Options','nosniff')
+            self.send_header('Referrer-Policy','same-origin')
+            self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        super().end_headers()
+
     def send(self, status, payload, cookie=None):
         html = isinstance(payload,bytes)
         body = payload if html else json.dumps(payload).encode()
@@ -195,6 +251,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if urlsplit(self.path).path == '/healthz':
+            try:
+                with closing(connect()) as db:
+                    ready = db.execute("SELECT 1 FROM account WHERE role='manager' LIMIT 1").fetchone() is not None
+            except sqlite3.Error:
+                ready = False
+            return self.send(200 if ready else 503,{'ready':ready})
         if self.path == '/':
             self.send(200,(ROOT/'index.html').read_bytes())
         elif urlsplit(self.path).path == '/menu':
@@ -228,6 +291,8 @@ class Handler(BaseHTTPRequestHandler):
                 path = target.path
                 data = {}
                 if write:
+                    if HOSTED and self.headers.get('Origin') != PUBLIC_ORIGIN:
+                        return self.send(403,{'error':'Open Counter at its configured HTTPS address.'})
                     require(self.headers.get_content_type() == 'application/json','Use JSON.')
                     length = int(self.headers.get('Content-Length','0'))
                     limit = 560000 if path == '/api/product' else 32000
@@ -239,6 +304,8 @@ class Handler(BaseHTTPRequestHandler):
                     products = [dict(r) for r in db.execute('SELECT id,name,category,price,icon,EXISTS(SELECT 1 FROM product_photo WHERE product_id=id) AS has_photo FROM product WHERE active=1 ORDER BY id')]
                     return self.send(200,{'products':products,'profile':{k:profile.get(k,'') for k in ('name','instagram','facebook','ordering')}})
                 if write and path == '/api/table-order':
+                    if HOSTED and not admit('orders','all',60,60):
+                        return self.send(429,{'error':'The order queue is busy. Try again or ask the cashier.'})
                     db.execute('BEGIN IMMEDIATE')
                     ticket = submit_ticket(db,data)
                     db.commit()
@@ -248,14 +315,18 @@ class Handler(BaseHTTPRequestHandler):
                 if write and path == '/api/login':
                     username = str(data.get('username','')).strip().lower()
                     password = data.get('password')
+                    if HOSTED and not admit('login','all',60,60):
+                        return self.send(429,{'error':'Too many sign-in attempts. Try again shortly.'})
                     account = db.execute('SELECT * FROM account WHERE username=? AND username NOT IN (SELECT username FROM disabled_account)',(username,)).fetchone()
+                    if HOSTED and account and not admit('login-account',username,10,60):
+                        return self.send(429,{'error':'Too many sign-in attempts. Try again shortly.'})
                     if not isinstance(password,str) or len(password)>256 or not account or not hmac.compare_digest(digest(password,account['salt']),account['hash']):
                         return self.send(401,{'error':'Check your username and password.'})
                     token = secrets.token_urlsafe(32)
                     db.execute('DELETE FROM session WHERE expires<? OR token=?',(int(time.time()),cookie['cafe'].value if 'cafe' in cookie else ''))
                     db.execute('INSERT INTO session VALUES (?,?,?)',(token,username,int(time.time())+43200))
                     db.commit()
-                    return self.send(200,{'ok':True},f'cafe={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200')
+                    return self.send(200,{'ok':True},session_cookie(token,43200))
                 account = db.execute('SELECT a.username,a.role FROM account a JOIN session s ON s.username=a.username WHERE s.token=? AND s.expires>? AND a.username NOT IN (SELECT username FROM disabled_account)',(token,int(time.time()))).fetchone()
                 if not account:
                     return self.send(401,{'error':'Sign in to continue.'})
@@ -287,7 +358,7 @@ class Handler(BaseHTTPRequestHandler):
                 if write and path == '/api/logout':
                     db.execute('DELETE FROM session WHERE token=?',(token,))
                     db.commit()
-                    return self.send(200,{'ok':True},'cafe=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+                    return self.send(200,{'ok':True},session_cookie('',0))
                 if not write and path == '/api/tickets':
                     return self.send(200,{'tickets':pending_tickets(db)})
                 if not write and path == '/api/state':
@@ -383,11 +454,19 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--port',type=int,default=8765)
+    parser.add_argument('--port',type=int,default=int(os.environ.get('PORT','8765')))
     parser.add_argument('--host',default='127.0.0.1')
     parser.add_argument('--lan',action='store_true',help='Listen on the local network for cashier devices')
     parser.add_argument('--empty',action='store_true',help='Start with an empty menu on a new database')
     args = parser.parse_args()
+    if HOSTED:
+        origin = urlsplit(PUBLIC_ORIGIN)
+        if origin.scheme!='https' or not origin.hostname or origin.netloc!=origin.hostname or origin.path or origin.query or origin.fragment:
+            parser.error('Set CAFE_PUBLIC_URL to the HTTPS origin, without a path.')
+        if not Path(os.environ.get('CAFE_DB','')).is_absolute() or not Path(os.environ['CAFE_DB']).parent.is_dir():
+            parser.error('Set CAFE_DB to an absolute file path under a mounted persistent directory.')
+    if HOSTED:
+        os.umask(0o077)
     DB = database_path()
     manager_password = os.environ.get('CAFE_MANAGER_PASSWORD','')
     cashier_password = os.environ.get('CAFE_CASHIER_PASSWORD','')
@@ -398,13 +477,18 @@ if __name__ == '__main__':
                 print('First setup. Choose a password for each account.')
                 manager_password = getpass.getpass('Manager password: ')
                 cashier_password = getpass.getpass('Cashier password: ')
-        if min(len(manager_password),len(cashier_password)) < 8 or manager_password == cashier_password:
-            parser.error('Set distinct CAFE_MANAGER_PASSWORD and CAFE_CASHIER_PASSWORD values of at least eight characters before first launch.')
+        min_length = 16 if HOSTED else 8
+        if not all(min_length <= len(password) <= 128 for password in (manager_password,cashier_password)) or manager_password == cashier_password:
+            parser.error(f'Set distinct CAFE_MANAGER_PASSWORD and CAFE_CASHIER_PASSWORD values of {min_length}–128 characters before first launch.')
     DB.parent.mkdir(parents=True, exist_ok=True)
     initialize(manager_password,cashier_password,demo=not args.empty)
-    host = '0.0.0.0' if args.lan else args.host
-    with ThreadingHTTPServer((host,args.port),Handler) as httpd:
-        print(f'On this laptop: http://127.0.0.1:{args.port}',flush=True)
-        if args.lan:
+    host = '0.0.0.0' if args.lan or HOSTED else args.host
+    server_type = HostedServer if HOSTED else ThreadingHTTPServer
+    with server_type((host,args.port),Handler) as httpd:
+        if HOSTED:
+            print(f'Counter ready at {PUBLIC_ORIGIN}',flush=True)
+        else:
+            print(f'On this laptop: http://127.0.0.1:{args.port}',flush=True)
+        if args.lan and not HOSTED:
             print(f'On an iPad on the same Wi-Fi: http://<laptop-local-IP>:{args.port}',flush=True)
         httpd.serve_forever()
