@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Counter | Café POS</title>
 <style>
-:root{font:15px system-ui,sans-serif;color:#20332d;background:#f7f6f1;--ink:#20332d;--muted:#59675e;--line:#e0e4dd;--brand:#195c47}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 14px;color:var(--ink);font-weight:650}button:hover{border-color:#729184}button:disabled{opacity:.5;cursor:default}.primary,.active{background:var(--brand);color:#fff;border-color:var(--brand)}input,select{min-width:0;border:1px solid var(--line);border-radius:9px;background:white;padding:11px;color:var(--ink)}label{display:grid;gap:6px;font-size:.88rem;font-weight:650}small,.muted{color:var(--muted)}h1,h2,h3,p{margin:0 0 12px}h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,54px);font-weight:500;letter-spacing:-.045em}h2{font-size:20px}header{display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:#203b32;color:white;gap:12px;flex-wrap:wrap}header strong{font-family:Georgia,serif;font-size:24px}nav,.row,.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header button{background:transparent;color:white;border-color:#547268}header button.active{background:#e6f0e7;color:#203b32}.spread{justify-content:space-between}main{max-width:1450px;margin:auto;padding:32px 5%}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,350px);gap:24px}.panel,.tile,.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:16px}.tile{text-align:left;min-height:115px;display:grid;gap:9px}.tile span:first-child{font-size:24px}.tile span:last-child{color:var(--brand)}.cart{align-self:start;position:sticky;top:16px}.stack{display:grid;gap:12px}.line{padding:12px 0;border-bottom:1px solid var(--line)}.line button{padding:4px 9px}.total{font-size:22px;font-weight:750}.full{width:100%}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}.stat strong{display:block;font-size:25px;margin-top:7px}.table{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--muted)}.low{color:#a33822;font-weight:750}.login{max-width:400px;margin:12vh auto;padding:30px}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9;background:#203b32;color:white;border-radius:10px;padding:11px 18px;max-width:90vw}.notice:empty{display:none}dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(460px,92vw);max-height:90vh;color:var(--ink)}dialog::backdrop{background:#142b2399}.recipe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.receipt-meta{padding-bottom:8px;border-bottom:1px solid var(--line)}@media(max-width:770px){.layout{grid-template-columns:1fr}.cart{position:static}main{padding:22px 4%}}@media print{body>*:not(dialog){display:none!important}dialog[open]{display:block;position:static;border:0;width:100%;max-height:none;margin:0}dialog::backdrop{display:none}dialog button{display:none}}
+:root{font:15px system-ui,sans-serif;color:#20332d;background:#f7f6f1;--ink:#20332d;--muted:#59675e;--line:#e0e4dd;--brand:#195c47}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 14px;color:var(--ink);font-weight:650}button:hover{border-color:#729184}button:disabled{opacity:.5;cursor:default}.primary,.active{background:var(--brand);color:#fff;border-color:var(--brand)}input,select{min-width:0;border:1px solid var(--line);border-radius:9px;background:white;padding:11px;color:var(--ink)}label{display:grid;gap:6px;font-size:.88rem;font-weight:650}small,.muted{color:var(--muted)}h1,h2,h3,p{margin:0 0 12px}h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,54px);font-weight:500;letter-spacing:-.045em}h2{font-size:20px}header{display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:#203b32;color:white;gap:12px;flex-wrap:wrap}header strong{font-family:Georgia,serif;font-size:24px}nav,.row,.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header button{background:transparent;color:white;border-color:#547268}header button.active{background:#e6f0e7;color:#203b32}.spread{justify-content:space-between}main{max-width:1450px;margin:auto;padding:32px 5%}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,350px);gap:24px}.panel,.tile,.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:16px}.tile{text-align:left;min-height:115px;display:grid;gap:9px}.tile span:first-child{font-size:24px}.tile img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block}.tile span:last-child{color:var(--brand)}.cart{align-self:start;position:sticky;top:16px}.stack{display:grid;gap:12px}.line{padding:12px 0;border-bottom:1px solid var(--line)}.line button{padding:4px 9px}.total{font-size:22px;font-weight:750}.full{width:100%}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}.stat strong{display:block;font-size:25px;margin-top:7px}.table{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--muted)}.low{color:#a33822;font-weight:750}.login{max-width:400px;margin:12vh auto;padding:30px}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9;background:#203b32;color:white;border-radius:10px;padding:11px 18px;max-width:90vw}.notice:empty{display:none}dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(460px,92vw);max-height:90vh;color:var(--ink)}dialog::backdrop{background:#142b2399}.recipe{display:grid;grid-template-columns:1fr 1fr;gap:8px}.receipt-meta{padding-bottom:8px;border-bottom:1px solid var(--line)}@media(max-width:770px){.layout{grid-template-columns:1fr}.cart{position:static}main{padding:22px 4%}}@media print{body>*:not(dialog){display:none!important}dialog[open]{display:block;position:static;border:0;width:100%;max-height:none;margin:0}dialog::backdrop{display:none}dialog button{display:none}.thermal-58{max-width:49mm}.thermal-80{max-width:71mm}.thermal-58,.thermal-80{font:12px system-ui}.thermal-58 h2,.thermal-80 h2{font-size:15px}dialog:has(.thermal-58),dialog:has(.thermal-80){padding:0}}.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}.chart-row{display:grid;grid-template-columns:100px 1fr auto;gap:10px;align-items:center;margin:8px 0}.chart-row meter{width:100%;accent-color:var(--brand)}
 </style>
 <body><div id="app"></div><dialog id="modal"></dialog><div id="notice" class="notice" role="status"></div>
 <script>
@@ -11,13 +11,41 @@ let ticket=null, state, view='Register', category='All', search='', cart={}, ser
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const money=value=>new Intl.NumberFormat('en-EG',{style:'currency',currency:'EGP'}).format(value/100);
 const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});
-const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'});
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
+function dateKey(milliseconds){
+ const parts=Object.fromEntries(day.formatToParts(milliseconds).map(part=>[part.type,part.value]));
+ return [parts.year,parts.month,parts.day].join('-');
+}
+let range={from:'',to:''};
 function notify(message){notice.textContent=message;clearTimeout(alertTimer);alertTimer=setTimeout(()=>notice.textContent='',4500)}
 async function api(path,data){
  const res=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
  const result=await res.json();if(!res.ok){const err=new Error(result.error);err.status=res.status;throw err}return result;
 }
-async function reload(){state=await api('state');render()}
+async function reload(){
+ const firstLoad=!state;
+ state=await api('state');
+ if(firstLoad&&state.role==='manager'){
+  view='Analytics';
+  const today=dateKey(Date.now());
+  range={from:today,to:today};
+ }
+ render();
+}
+setInterval(async()=>{
+ if(!state||document.hidden)return;
+ const previous=state;
+ try{
+  const {tickets}=await api('tickets');
+  if(state!==previous||JSON.stringify(tickets)===JSON.stringify(state.tickets))return;
+  state.tickets=tickets;
+  if(view==='Table orders'&&!modal.open){render();return}
+  const tab=app.querySelector('[data-view="Table orders"]');
+  if(tab)tab.textContent='Table orders'+(tickets.length?' ('+tickets.length+')':'');
+ }catch(error){
+  if(error.status===401&&state===previous&&!modal.open){state=null;cart={};ticket=null;requestId=null;login()}
+ }
+},5000);
 function login(){
  app.innerHTML='<main><form id="login" class="panel login stack"><div><small>CAFÉ POINT OF SALE</small><h1>Counter</h1></div><label>Username<input name="username" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Sign in</button></form></main>';
  document.querySelector('#login').onsubmit=async event=>{event.preventDefault();const form=event.currentTarget;form.querySelector('button').disabled=true;try{await api('login',Object.fromEntries(new FormData(form)));await reload()}catch(err){notify(err.message);form.querySelector('button').disabled=false}};
@@ -25,33 +53,92 @@ function login(){
 const items=()=>Object.entries(cart).map(([id,qty])=>[state.products.find(p=>p.id===Number(id)&&p.active),qty]).filter(([p])=>p);
 const total=()=>items().reduce((sum,[p,q])=>sum+p.price*q,0);
 function render(){
- const tabs=state.role==='manager'?['Register','Table orders','Transactions','Inventory','Menu','Digital menu']:['Register','Table orders','Transactions'];
+ const tabs=state.role==='manager'?['Register','Table orders','Transactions','Analytics','Inventory','Menu','Digital menu','Staff']:['Register','Table orders','Transactions'];
  if(!tabs.includes(view))view='Register';
- app.innerHTML='<header><strong>Counter</strong><nav aria-label="Workspace">'+tabs.map(t=>'<button data-view="'+t+'" class="'+(view===t?'active':'')+'">'+t+'</button>').join('')+'</nav><div class="row"><span>'+esc(state.user)+'</span><button data-action="logout">Sign out</button></div></header><main>'+({Register:register,Transactions:transactions,Inventory:inventory,Menu:menu,'Table orders':tickets,'Digital menu':digital}[view])()+'</main>';
+ app.innerHTML='<header><strong>'+esc(state.profile.name||'Counter')+'</strong><nav aria-label="Workspace">'+tabs.map(t=>'<button data-view="'+t+'" class="'+(view===t?'active':'')+'">'+t+(t==='Table orders'&&state.tickets.length?' ('+state.tickets.length+')':'')+'</button>').join('')+'</nav><div class="row"><span>'+esc(state.user)+'</span><button data-action="logout">Sign out</button></div></header><main>'+({Register:register,Transactions:transactions,Analytics:analytics,Staff:staff,Inventory:inventory,Menu:menu,'Table orders':tickets,'Digital menu':digital}[view])()+'</main>';
 }
 function cards(){
- return state.products.filter(p=>p.active&&(category==='All'||p.category===category)&&p.name.toLowerCase().includes(search.toLowerCase())).map(p=>'<button class="tile" data-add="'+p.id+'"><span aria-hidden="true">'+esc(p.icon)+'</span><strong>'+esc(p.name)+'</strong><span>'+money(p.price)+'</span></button>').join('')||'<p class="muted">No matching items.</p>';
+ return state.products.filter(p=>p.active&&(category==='All'||p.category===category)&&p.name.toLowerCase().includes(search.toLowerCase())).map(p=>'<button class="tile" data-add="'+p.id+'">'+(p.has_photo?'<img loading="lazy" alt="" src="/product-photo/'+p.id+'">':'<span aria-hidden="true">'+esc(p.icon)+'</span>')+'<strong>'+esc(p.name)+'</strong><span>'+money(p.price)+'</span></button>').join('')||'<p class="muted">No matching items.</p>';
 }
 function tickets(){
- return '<div class="row spread"><h1>Table orders</h1><button data-action="refresh">Refresh</button></div>'+table(['Order','Table','Items','Time · Cairo',''],state.tickets.map(t=>['#'+t.id,esc(t.table_name),Object.entries(t.cart).map(([id,q])=>q+' × '+esc(state.products.find(p=>p.id===Number(id))?.name||'Unavailable item')).join('<br>'),localTime.format(t.created*1000),'<button data-ticket="'+t.id+'">Open order</button> <button data-dismiss="'+t.id+'">Dismiss</button>']));
+ return '<div class="row spread"><h1>Table orders</h1><button data-action="refresh">Refresh</button></div>'+table(['Order','Source','Type','Items','Time · Cairo',''],state.tickets.map(t=>['#'+t.id,t.table_name?'Table '+esc(t.table_name):'Counter kiosk',esc(t.service),Object.entries(t.cart).map(([id,q])=>q+' × '+esc(state.products.find(p=>p.id===Number(id))?.name||'Unavailable item')).join('<br>'),localTime.format(t.created*1000),'<button data-ticket="'+t.id+'">Open order</button> <button data-kitchen="'+t.id+'">Kitchen ticket</button> <button data-dismiss="'+t.id+'">Dismiss</button>']));
+}
+function kitchenTicket(t){
+ const lines=Object.entries(t.cart).map(([id,q])=>{
+  const name=state.products.find(p=>p.id===Number(id))?.name||'Unavailable item';
+  return '<strong>'+q+' × '+esc(name)+'</strong>';
+ }).join('');
+ show('<section class="stack thermal-'+esc(state.profile.receipt_width||'page')+'"><div class="receipt-meta"><h2>Kitchen · Order #'+t.id+'</h2><small>'+esc(t.service)+' · '+(t.table_name?'Table '+esc(t.table_name):'Counter kiosk')+' · '+localTime.format(t.created*1000)+'</small></div>'+lines+'<div class="row spread"><button data-action="close">Done</button><button data-action="print" class="primary">Print kitchen ticket</button></div></section>');
 }
 function digital(){
  const url=location.origin+'/menu';
- return '<h1>Digital menu</h1><section class="panel stack"><h2>Customer menu</h2><p><a href="/menu" target="_blank" rel="noopener">Open customer menu</a></p><label>Shareable URL<input readonly value="'+esc(url)+'"></label><form id="qr-form" class="row"><label>Table number for QR<input name="table" type="number" min="1" max="99" placeholder="Optional"></label><button>Download QR</button></form><small>Use a customer-reachable server address for printed or social links.</small></section><br><section class="panel stack"><div class="row spread"><h2>Café profile</h2><button data-action="profile">Edit profile</button></div><span>Table orders '+(state.profile.ordering==='1'?'enabled':'disabled')+'</span>'+(state.profile.finedine?'<p><a target="_blank" rel="noopener" href="'+esc(state.profile.finedine)+'">Open existing FineDine menu</a></p>':'')+'</section>';
+ return '<h1>Digital menu</h1><section class="panel stack"><h2>Customer menu</h2><p><a href="/menu" target="_blank" rel="noopener">Open customer menu</a></p><label>Shareable URL<input readonly value="'+esc(url)+'"></label><p><a href="/menu?kiosk=1" target="_blank" rel="noopener">Open customer kiosk</a></p><label>Kiosk URL<input readonly value="'+esc(url+'?kiosk=1')+'"></label><small>Turn on table ordering in the café profile to accept kiosk orders.</small><form id="qr-form" class="row"><label>Table number for QR<input name="table" type="number" min="1" max="99" placeholder="Optional"></label><button>Download QR</button></form><small>Use a customer-reachable server address for printed or social links.</small></section><br><section class="panel stack"><div class="row spread"><h2>Café profile</h2><button data-action="profile">Edit profile</button></div><span>Table orders '+(state.profile.ordering==='1'?'enabled':'disabled')+'</span>'+(state.profile.finedine?'<p><a target="_blank" rel="noopener" href="'+esc(state.profile.finedine)+'">Open existing FineDine menu</a></p>':'')+'</section>';
 }
 function profile(){
  const p=state.profile;
- form('Café profile','<label>Display name<input name="name" maxlength="80" value="'+esc(p.name)+'"></label>'+['instagram','facebook','finedine'].map(k=>'<label>'+({instagram:'Instagram',facebook:'Facebook',finedine:'Existing FineDine menu'}[k])+' URL<input name="'+k+'" type="url" maxlength="500" value="'+esc(p[k])+'"></label>').join('')+'<label>Table ordering<select name="ordering"><option value="0">View only</option><option value="1" '+(p.ordering==='1'?'selected':'')+'>Send orders to cashier</option></select></label>','Save profile',async data=>{await api('profile',Object.fromEntries(data));modal.close();await reload()});
+ form('Café profile','<label>Display name<input name="name" maxlength="80" value="'+esc(p.name)+'"></label>'+['instagram','facebook','finedine'].map(k=>'<label>'+({instagram:'Instagram',facebook:'Facebook',finedine:'Existing FineDine menu'}[k])+' URL<input name="'+k+'" type="url" maxlength="500" value="'+esc(p[k])+'"></label>').join('')+'<label>Table ordering<select name="ordering"><option value="0">View only</option><option value="1" '+(p.ordering==='1'?'selected':'')+'>Send orders to cashier</option></select></label><label>Receipt footer<input name="receipt_note" maxlength="160" value="'+esc(p.receipt_note)+'"></label><label>Receipt paper<select name="receipt_width">'+[['page','Full page'],['80','80 mm roll'],['58','58 mm roll']].map(([key,label])=>'<option value="'+key+'" '+(p.receipt_width===key?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+['card','wallet'].map(key=>'<label>'+key[0].toUpperCase()+key.slice(1)+' payment<select name="'+key+'"><option value="1">Enabled</option><option value="0" '+(p[key]==='0'?'selected':'')+'>Disabled</option></select></label>').join(''),'Save profile',async data=>{await api('profile',Object.fromEntries(data));modal.close();await reload()});
 }
 function register(){
  const cats=['All',...new Set(state.products.filter(p=>p.active).map(p=>p.category))];
- return '<div class="layout"><section><h1>Register</h1><div class="filters"><input id="search" type="search" placeholder="Search menu" aria-label="Search menu" value="'+esc(search)+'">'+cats.map(c=>'<button data-category="'+esc(c)+'" class="'+(c===category?'active':'')+'">'+esc(c)+'</button>').join('')+'</div><div class="grid" id="cards">'+cards()+'</div></section><aside class="panel cart stack"><h2>Current order</h2>'+ (ticket?'<p>Table '+esc(ticket.table_name)+' · <button data-action="unload">Return to queue</button></p>':'') +'<div class="row">'+['Dine in','Takeaway'].map(s=>'<button data-service="'+s+'" class="'+(s===service?'active':'')+'">'+s+'</button>').join('')+'</div><div>'+ (items().map(([p,q])=>'<div class="line"><div class="row spread"><strong>'+esc(p.name)+'</strong><span>'+money(p.price*q)+'</span></div><div class="row"><button data-minus="'+p.id+'" aria-label="Remove one '+esc(p.name)+'">−</button><span>'+q+'</span><button data-add="'+p.id+'" aria-label="Add one '+esc(p.name)+'">+</button></div></div>').join('')||'<p class="muted">Select an item to start an order.</p>')+'</div><div class="row spread total"><span>Total</span><span>'+money(total())+'</span></div><button data-action="pay" class="primary full" '+(!items().length?'disabled':'')+'>Checkout</button></aside></div>';
+ return '<div class="layout"><section><h1>Register</h1><div class="filters"><input id="search" type="search" placeholder="Search menu" aria-label="Search menu" value="'+esc(search)+'">'+cats.map(c=>'<button data-category="'+esc(c)+'" class="'+(c===category?'active':'')+'">'+esc(c)+'</button>').join('')+'</div><div class="grid" id="cards">'+cards()+'</div></section><aside class="panel cart stack"><h2>Current order</h2>'+ (ticket?'<p>'+(ticket.table_name?'Table '+esc(ticket.table_name):'Counter kiosk')+' · <button data-action="unload">Return to queue</button></p>':'') +'<div class="row">'+['Dine in','Takeaway'].map(s=>'<button data-service="'+s+'" class="'+(s===service?'active':'')+'">'+s+'</button>').join('')+'</div><div>'+ (items().map(([p,q])=>'<div class="line"><div class="row spread"><strong>'+esc(p.name)+'</strong><span>'+money(p.price*q)+'</span></div><div class="row"><button data-minus="'+p.id+'" aria-label="Remove one '+esc(p.name)+'">−</button><span>'+q+'</span><button data-add="'+p.id+'" aria-label="Add one '+esc(p.name)+'">+</button></div></div>').join('')||'<p class="muted">Select an item to start an order.</p>')+'</div><div class="row spread total"><span>Total</span><span>'+money(total())+'</span></div><button data-action="pay" class="primary full" '+(!items().length?'disabled':'')+'>Checkout</button></aside></div>';
 }
 function table(head,rows){return '<div class="panel table"><table><thead><tr>'+head.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'" class="muted">No records yet.</td></tr>')+'</tbody></table></div>'}
 function transactions(){
  const today=state.sales.filter(s=>day.format(s.created*1000)===day.format(Date.now()));
  const stat=(label,value)=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>';
  return '<div class="row spread"><h1>Transactions</h1><button data-action="refresh">Refresh</button></div><div class="stats">'+stat('Sales today',money(today.reduce((sum,s)=>sum+s.total,0)))+stat('Orders today',today.length)+stat('Cash today',money(today.filter(s=>s.method==='Cash').reduce((sum,s)=>sum+s.total,0)))+'</div>'+table(['Order','Time · Cairo','Cashier','Payment','Total',''],state.sales.map(s=>['#'+s.id,localTime.format(s.created*1000),esc(s.cashier),esc(s.method),money(s.total),'<button data-receipt="'+s.id+'">Receipt</button>']));
+}
+function selectedSales(){
+ return state.sales.filter(s=>{const key=dateKey(s.created*1000);return (!range.from||key>=range.from)&&(!range.to||key<=range.to)});
+}
+function summarize(sales,group){
+ const totals=new Map();
+ for(const sale of sales){
+  for(const [name,revenue,qty] of group(sale)){
+   const current=totals.get(name)||{name,revenue:0,qty:0};
+   current.revenue+=revenue;current.qty+=qty;totals.set(name,current);
+  }
+ }
+ return [...totals.values()];
+}
+function analytics(){
+ const sales=selectedSales();
+ const gross=sales.reduce((sum,s)=>sum+s.total,0);
+ const counts=s=>s.lines.reduce((sum,l)=>sum+l.qty,0);
+ const daily=summarize(sales,s=>[[dateKey(s.created*1000),s.total,1]]).sort((a,b)=>b.name.localeCompare(a.name));
+ const methods=summarize(sales,s=>[[s.method,s.total,1]]);
+ const service=summarize(sales,s=>[[s.service,s.total,1]]);
+ const cashiers=summarize(sales,s=>[[s.cashier,s.total,1]]);
+ const products=summarize(sales,s=>s.lines.map(l=>[l.name,l.price*l.qty,l.qty])).sort((a,b)=>b.revenue-a.revenue);
+ const stat=(label,value)=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>';
+ const detail=(title,first,quantity,rows)=>'<section><h2>'+title+'</h2>'+table([first,quantity,'Sales'],rows.map(r=>[esc(r.name),r.qty,money(r.revenue)]))+'</section>';
+ const peak=Math.max(1,...daily.slice(0,14).map(d=>d.revenue));
+ const chart='<section class="panel"><h2>Sales by day</h2><small>Most recent 14 trading days in this range · Cairo time</small>'+(
+  daily.length?daily.slice(0,14).reverse().map(d=>'<div class="chart-row"><span>'+esc(d.name)+'</span><meter aria-label="Revenue on '+esc(d.name)+'" min="0" max="'+peak+'" value="'+d.revenue+'"></meter><strong>'+money(d.revenue)+'</strong></div>').join(''):'<p>No sales in this range.</p>')+'</section>';
+ return '<div class="row spread"><h1>Sales analytics</h1><button data-action="csv">Export sales CSV</button></div><form id="report-filter" class="row panel"><label>From<input type="date" name="from" value="'+esc(range.from)+'"></label><label>Through<input type="date" name="to" value="'+esc(range.to)+'"></label><button>Apply</button><button type="button" data-action="today">Today</button><button type="button" data-action="all-sales">All time</button><button type="button" data-action="refresh">Refresh</button></form><br><div class="stats">'+stat('Recorded sales',money(gross))+stat('Orders',sales.length)+stat('Average order',money(sales.length?Math.round(gross/sales.length):0))+stat('Items sold',sales.reduce((sum,s)=>sum+counts(s),0))+'</div><div class="report-grid">'+chart+detail('Best sellers','Item','Units',products)+detail('Payment mix','Method','Orders',methods)+detail('Order types','Type','Orders',service)+detail('Sales by cashier','Account','Orders',cashiers)+'</div>';
+}
+function exportSales(){
+ const rows=[['Order','Cairo date','Cashier','Payment','Order type','Total EGP','Items']];
+ for(const s of selectedSales())rows.push([s.id,dateKey(s.created*1000),s.cashier,s.method,s.service,(s.total/100).toFixed(2),s.lines.reduce((n,l)=>n+l.qty,0)]);
+ const csv=rows.map(row=>row.map(value=>{const cell=String(value);return '"'+(/^[=+@-]/.test(cell)?"'":'')+cell.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='counter-sales-'+(range.from||'all')+'-'+(range.to||'latest')+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function staff(){
+ const rows=state.staff.map(a=>[esc(a.username),esc(a.role),a.disabled?'Disabled':'Active','<button data-password="'+esc(a.username)+'">Reset password</button> '+(a.username===state.user?'':'<button data-staff="'+esc(a.username)+'" data-staff-action="'+(a.disabled?'enable':'disable')+'">'+(a.disabled?'Enable':'Disable')+'</button>')]);
+ return '<div class="row spread"><h1>Staff</h1><button data-action="new-staff" class="primary">Add staff account</button></div>'+table(['Username','Role','Status',''],rows);
+}
+function staffForm(username){
+ const isNew=!username;
+ form(isNew?'Add staff account':'Reset password for '+esc(username),
+  (isNew?'<label>Username<input name="username" required minlength="2" maxlength="30" autocomplete="off"></label><label>Role<select name="role"><option value="cashier">Cashier</option><option value="manager">Manager</option></select></label>':'')+
+  '<label>New password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>',
+  isNew?'Create account':'Reset password',async data=>{
+   await api('staff',{action:isNew?'create':'password',username:username||data.get('username'),role:data.get('role'),password:data.get('password')});
+   modal.close();
+   if(username===state.user){state=null;cart={};ticket=null;requestId=null;view='Register';login();notify('Password changed. Sign in again.');return}
+   await reload();
+  });
 }
 function inventory(){
  return '<div class="row spread"><h1>Inventory</h1><div class="row"><button data-action="refresh">Refresh</button><button class="primary" data-action="ingredient">Add ingredient</button></div></div>'+table(['Ingredient','On hand','Low at',''],state.stock.map(s=>[esc(s.name),'<span class="'+(s.qty<=s.low?'low':'')+'">'+s.qty+' '+esc(s.unit)+(s.qty<=s.low?' · Low':'')+'</span>',s.low+' '+esc(s.unit),'<button data-stock="'+esc(s.name)+'">Adjust</button>']))+'<br><h2>Recent stock activity</h2>'+table(['Time · Cairo','Ingredient','Change','Reason','Account'],state.movements.map(m=>[localTime.format(m.created*1000),esc(m.name),(m.delta>0?'+':'')+m.delta,esc(m.reason),esc(m.actor)]));
@@ -67,7 +154,7 @@ function form(title,fields,action,submit){
 function payment(){
  const amount=total();
  requestId ||= globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();
- form('Checkout','<p class="total">'+money(amount)+'</p><label>Payment recorded<select name="method"><option>Cash</option><option>Card</option><option>Wallet</option></select></label><label id="cash">Cash received (EGP)<input name="tender" type="number" min="'+amount/100+'" step="0.01" value="'+(amount/100).toFixed(2)+'" required></label><p id="change" class="muted"></p><label>Order note<input name="note" maxlength="160"></label>','Complete sale',async data=>{
+ form('Checkout','<p class="total">'+money(amount)+'</p><label>Payment recorded<select name="method"><option>Cash</option>'+['Card','Wallet'].filter(m=>state.profile[m.toLowerCase()]!=='0').map(m=>'<option>'+m+'</option>').join('')+'</select></label><label id="cash">Cash received (EGP)<input name="tender" type="number" min="'+amount/100+'" step="0.01" value="'+(amount/100).toFixed(2)+'" required></label><p id="change" class="muted"></p><label>Order note<input name="note" maxlength="160"></label>','Complete sale',async data=>{
   const receipt=await api('sale',{request:requestId,cart,service,method:data.get('method'),ticket:ticket?.id??null,tender:Math.round(Number(data.get('tender'))*100),note:data.get('note')});
   cart={};ticket=null;requestId=null;render();printReceipt(receipt);
   try{await reload()}catch(err){notify('Sale saved. '+err.message)}
@@ -76,7 +163,12 @@ function payment(){
  modal.querySelector('form').oninput=refresh;refresh();
 }
 function printReceipt(s){
- show('<div class="stack"><div class="receipt-meta"><h2>Counter · Receipt #'+s.id+'</h2><small>'+localTime.format(s.created*1000)+' · '+esc(s.service)+' · '+esc(s.cashier)+'</small></div>'+s.lines.map(l=>'<div class="row spread"><span>'+l.qty+' × '+esc(l.name)+'</span><strong>'+money(l.qty*l.price)+'</strong></div>').join('')+'<div class="row spread total"><span>Total</span><span>'+money(s.total)+'</span></div><p>'+esc(s.method)+(s.method==='Cash'?' · Change '+money(s.tender-s.total):'')+'</p>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+'<div class="row spread"><button data-action="close">Done</button><button data-action="print" class="primary">Print receipt</button></div></div>');
+ show('<div class="stack thermal-'+esc(state.profile.receipt_width||'page')+'"><div class="receipt-meta"><h2>'+esc(state.profile.name||'Counter')+' · Receipt #'+s.id+'</h2><small>'+localTime.format(s.created*1000)+' · '+esc(s.service)+' · '+esc(s.cashier)+'</small></div>'+s.lines.map(l=>'<div class="row spread"><span>'+l.qty+' × '+esc(l.name)+'</span><strong>'+money(l.qty*l.price)+'</strong></div>').join('')+'<div class="row spread total"><span>Total</span><span>'+money(s.total)+'</span></div><p>'+esc(s.method)+(s.method==='Cash'?' · Change '+money(s.tender-s.total):'')+'</p>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+(state.profile.receipt_note?'<p>'+esc(state.profile.receipt_note)+'</p>':'')+'<div class="row spread"><button data-action="close">Done</button><button data-action="print" class="primary">Print customer receipt</button><button id="paid-kitchen">Kitchen copy</button></div></div>');
+ modal.querySelector('#paid-kitchen').onclick=()=>{
+  const orderNumber=s.note.match(/ · Order #(\d+)$/)?.[1];
+  show('<section class="stack thermal-'+esc(state.profile.receipt_width||'page')+'"><div class="receipt-meta"><h2>Kitchen · '+(orderNumber?'Order #'+esc(orderNumber):'Sale #'+s.id)+'</h2><small>'+esc(s.service)+' · '+localTime.format(s.created*1000)+'</small></div>'+s.lines.map(l=>'<strong>'+l.qty+' × '+esc(l.name)+'</strong>').join('')+(s.note?'<p>'+esc(s.note)+'</p>':'')+'<div class="row spread"><button id="back-receipt">Back to receipt</button><button data-action="print" class="primary">Print kitchen ticket</button></div></section>');
+  modal.querySelector('#back-receipt').onclick=()=>printReceipt(s);
+ };
 }
 function ingredient(){
  form('Add ingredient','<label>Name<input name="name" maxlength="60" required></label><label>Unit<select name="unit"><option>g</option><option>ml</option><option>pcs</option></select></label><label>Low-stock threshold<input name="low" type="number" min="0" step="1" value="0" required></label>','Add ingredient',async data=>{
@@ -87,15 +179,41 @@ function stock(name){
  const item=state.stock.find(s=>s.name===name);
  form('Adjust '+esc(name),'<label>Quantity change ('+esc(item.unit)+')<input name="delta" type="number" step="1" required placeholder="Positive to add, negative to subtract"></label><label>Reason<input name="reason" maxlength="100" required placeholder="Delivery, waste, or stock count"></label>','Save adjustment',async data=>{await api('stock',{name,delta:Number(data.get('delta')),reason:data.get('reason')});modal.close();await reload()});
 }
+async function encodePhoto(file){
+ if(!file||!file.size)return null;
+ if(file.size>20*1024*1024)throw new Error('Choose an image smaller than 20 MB.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  img.src=url;
+  try{await img.decode()}catch{throw new Error('This image could not be opened. Try JPEG, PNG, or WebP.')}
+  const scale=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const context=canvas.getContext('2d',{alpha:false});
+  context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(img,0,0,canvas.width,canvas.height);
+  const photo=canvas.toDataURL('image/jpeg',.78).split(',')[1];
+  if(!photo||photo.length>520000)throw new Error('This photo is too large after resizing. Try a smaller image.');
+  return photo;
+ }finally{URL.revokeObjectURL(url)}
+}
 function product(id){
  const p=state.products.find(item=>item.id===Number(id))||{recipe:{},active:1};
- form(p.id?'Edit menu item':'Add menu item','<label>Name<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label><label>Category<input name="category" maxlength="30" required value="'+esc(p.category)+'"></label><label>Price (EGP)<input name="price" type="number" min=".01" step=".01" required value="'+(p.price?p.price/100:'')+'"></label><label>Availability<select name="active"><option value="1">Available</option><option value="0" '+(!p.active?'selected':'')+'>Hidden</option></select></label><h3>Ingredients per serving</h3><div class="recipe">'+state.stock.map((s,i)=>'<label>'+esc(s.name)+' ('+esc(s.unit)+')<input name="ingredient'+i+'" type="number" min="0" step="1" value="'+(p.recipe[s.name]||'')+'"></label>').join('')+'</div>','Save item',async data=>{
+ form(p.id?'Edit menu item':'Add menu item','<label>Name<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label><label>Category<input name="category" maxlength="30" required value="'+esc(p.category)+'"></label><label>Price (EGP)<input name="price" type="number" min=".01" step=".01" required value="'+(p.price?p.price/100:'')+'"></label><label>Availability<select name="active"><option value="1">Available</option><option value="0" '+(!p.active?'selected':'')+'>Hidden</option></select></label><label>Item photo<input name="photo" type="file" accept="image/*"></label>'+(p.has_photo?'<label>Existing photo<select name="remove_photo"><option value="0">Keep photo</option><option value="1">Remove photo</option></select></label>':'')+'<h3>Ingredients per serving</h3><div class="recipe">'+state.stock.map((s,i)=>'<label>'+esc(s.name)+' ('+esc(s.unit)+')<input name="ingredient'+i+'" type="number" min="0" step="1" value="'+(p.recipe[s.name]||'')+'"></label>').join('')+'</div>','Save item',async data=>{
   const recipe=Object.fromEntries(state.stock.map((s,i)=>[s.name,Number(data.get('ingredient'+i))]).filter(([,qty])=>qty>0));
-  await api('product',{id:p.id??null,name:data.get('name'),category:data.get('category'),price:Math.round(Number(data.get('price'))*100),active:data.get('active')==='1',recipe});modal.close();await reload();
+  await api('product',{id:p.id??null,name:data.get('name'),category:data.get('category'),price:Math.round(Number(data.get('price'))*100),active:data.get('active')==='1',recipe,photo:await encodePhoto(data.get('photo')),remove_photo:data.get('remove_photo')==='1'});modal.close();await reload();
  });
 }
 document.addEventListener('input',event=>{if(event.target.id==='search'){search=event.target.value;document.querySelector('#cards').innerHTML=cards()}});
 document.addEventListener('submit',event=>{
+ if(event.target.id==='report-filter'){
+  event.preventDefault();
+  const filters=Object.fromEntries(new FormData(event.target));
+  if(filters.from&&filters.to&&filters.from>filters.to){notify('The start date must be on or before the end date.');return}
+  range=filters;render();return;
+ }
  if(event.target.id!=='qr-form')return;
  event.preventDefault();
  const number=new FormData(event.target).get('table');
@@ -110,11 +228,21 @@ document.addEventListener('click',async event=>{
   if(d.category){category=d.category;render()}
   if(d.ticket){
    if(Object.keys(cart).length){notify('Finish the current order before opening a table order.');return}
-   ticket=state.tickets.find(t=>t.id===Number(d.ticket));cart={...ticket.cart};service='Dine in';requestId=null;view='Register';render();
+   ticket=state.tickets.find(t=>t.id===Number(d.ticket));cart={...ticket.cart};service=ticket.service;requestId=null;view='Register';render();
   }
+  if(d.kitchen){const t=state.tickets.find(t=>t.id===Number(d.kitchen));if(t)kitchenTicket(t)}
   if(d.dismiss&&confirm('Dismiss this table order?')){await api('dismiss-ticket',{id:Number(d.dismiss)});if(ticket?.id===Number(d.dismiss)){ticket=null;cart={};requestId=null}await reload()}
   if(d.action==='unload'){ticket=null;cart={};requestId=null;view='Table orders';await reload()}
   if(d.action==='profile')profile();
+  if(d.action==='new-staff')staffForm();
+  if(d.password)staffForm(d.password);
+  if(d.staff&&confirm((d.staffAction==='disable'?'Disable ':'Enable ')+d.staff+'?')){
+   await api('staff',{username:d.staff,action:d.staffAction});await reload();
+  }
+  if(d.action==='today'){const today=dateKey(Date.now());range={from:today,to:today};render()}
+  if(d.action==='all-sales'){range={from:'',to:''};render()}
+  if(d.action==='csv')exportSales();
+
   if(ticket&&(d.service||d.add||d.minus)){notify('Table order quantities are set by the customer.');return}
   if(d.service){service=d.service;requestId=null;render()}
   if(d.add||d.minus){const id=d.add||d.minus;cart[id]=Math.min(99,(cart[id]||0)+(d.add?1:-1));if(cart[id]<=0)delete cart[id];requestId=null;render()}

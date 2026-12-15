@@ -1,8 +1,12 @@
 import argparse
+import base64
+import binascii
 import hashlib
 import hmac
 import json
 import os
+import re
+import getpass
 import secrets
 import sqlite3
 import time
@@ -43,23 +47,30 @@ def connect():
 def digest(password, salt):
     return hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(salt), 240000).hex()
 
-def initialize(manager_password, cashier_password):
+def initialize(manager_password, cashier_password, demo=True):
     with closing(connect()) as db, db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
-        CREATE TABLE IF NOT EXISTS ticket(id INTEGER PRIMARY KEY, created INTEGER, table_name TEXT, cart TEXT, sale_id INTEGER REFERENCES sale, dismissed INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS ticket(id INTEGER PRIMARY KEY, created INTEGER, table_name TEXT, cart TEXT, sale_id INTEGER REFERENCES sale, dismissed INTEGER DEFAULT 0, service TEXT NOT NULL DEFAULT 'Dine in');
         CREATE TABLE IF NOT EXISTS account(username TEXT PRIMARY KEY, role TEXT, salt TEXT, hash TEXT);
+        CREATE TABLE IF NOT EXISTS disabled_account(username TEXT PRIMARY KEY REFERENCES account);
         CREATE TABLE IF NOT EXISTS session(token TEXT PRIMARY KEY, username TEXT REFERENCES account, expires INTEGER);
         CREATE TABLE IF NOT EXISTS stock(name TEXT PRIMARY KEY, unit TEXT, qty INTEGER, low INTEGER);
         CREATE TABLE IF NOT EXISTS product(id INTEGER PRIMARY KEY, name TEXT, category TEXT, price INTEGER, icon TEXT, recipe TEXT, active INTEGER DEFAULT 1);
+        CREATE TABLE IF NOT EXISTS product_photo(product_id INTEGER PRIMARY KEY REFERENCES product, jpeg BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS sale(id INTEGER PRIMARY KEY, request TEXT UNIQUE, cashier TEXT, created INTEGER, total INTEGER, method TEXT, tender INTEGER, service TEXT, note TEXT, lines TEXT);
         CREATE TABLE IF NOT EXISTS movement(id INTEGER PRIMARY KEY, name TEXT REFERENCES stock, delta INTEGER, reason TEXT, actor TEXT, created INTEGER);
         """)
+        db.execute('BEGIN IMMEDIATE')
+        if 'service' not in {row['name'] for row in db.execute('PRAGMA table_info(ticket)')}:
+            db.execute("ALTER TABLE ticket ADD COLUMN service TEXT NOT NULL DEFAULT 'Dine in'")
         if db.execute('SELECT 1 FROM account LIMIT 1').fetchone():
             return
         for username, password in [('manager',manager_password),('cashier',cashier_password)]:
             salt = secrets.token_hex(16)
             db.execute('INSERT INTO account VALUES (?,?,?,?)',(username,username,salt,digest(password,salt)))
+        if not demo:
+            return
         db.executemany('INSERT INTO stock VALUES (?,?,?,?)',[
             ('Coffee beans','g',3000,500),('Milk','ml',8000,1000),
             ('Condensed milk','g',900,150),('Matcha','g',200,40),
@@ -87,9 +98,11 @@ def checkout(db, user, data):
     if ticket_id is not None:
         ticket = db.execute('SELECT * FROM ticket WHERE id=? AND sale_id IS NULL AND dismissed=0',(ticket_id,)).fetchone()
         require(ticket is not None,'This table order has already been closed.')
-        data = dict(data,cart=json.loads(ticket['cart']),service='Dine in',note='Table '+ticket['table_name'])
+        label = 'Table '+ticket['table_name'] if ticket['table_name'] else 'Counter kiosk'
+        data = dict(data,cart=json.loads(ticket['cart']),service=ticket['service'],note=label+' · Order #'+str(ticket['id']))
     method, service = data.get('method'), data.get('service')
     require(method in ('Cash','Card','Wallet') and service in ('Dine in','Takeaway'),'Select a payment method and order type.')
+    require(method == 'Cash' or settings(db).get(method.lower(),'1') == '1','This payment method is disabled.')
     cart = data.get('cart')
     require(isinstance(cart,dict) and 1 <= len(cart) <= 100,'Add an item first.')
     lines, ingredients, total = [], {}, 0
@@ -118,16 +131,55 @@ def checkout(db, user, data):
 def settings(db):
     return dict(db.execute('SELECT key,value FROM settings'))
 
+def pending_tickets(db):
+    return [dict(row,cart=json.loads(row['cart'])) for row in db.execute(
+        'SELECT id,created,table_name,cart,service FROM ticket WHERE sale_id IS NULL AND dismissed=0 ORDER BY id'
+    )]
+
+
+def manage_staff(db, actor, data):
+    username = str(data.get('username','')).strip().lower()
+    require(re.fullmatch(r'[a-z0-9][a-z0-9_.-]{1,29}',username), 'Use 2–30 letters, digits, dots, underscores or hyphens.')
+    existing = db.execute('SELECT role FROM account WHERE username=?',(username,)).fetchone()
+    action = data.get('action')
+    if action in ('create','password'):
+        password = data.get('password')
+        require(isinstance(password,str) and 12 <= len(password) <= 128,'Use a password with 12–128 characters.')
+        salt = secrets.token_hex(16)
+        values = (salt,digest(password,salt))
+        if action == 'create':
+            role = data.get('role')
+            require(not existing and role in ('manager','cashier'),'Choose an unused username and a valid role.')
+            db.execute('INSERT INTO account VALUES (?,?,?,?)',(username,role,*values))
+        else:
+            require(existing is not None,'Account not found.')
+            db.execute('UPDATE account SET salt=?,hash=? WHERE username=?',(*values,username))
+            db.execute('DELETE FROM session WHERE username=?',(username,))
+        return
+    require(existing is not None and action in ('enable','disable'),'Invalid staff change.')
+    require(username != actor,'You cannot disable or enable your own account.')
+    if action == 'disable':
+        db.execute('INSERT OR IGNORE INTO disabled_account VALUES (?)',(username,))
+        db.execute('DELETE FROM session WHERE username=?',(username,))
+    else:
+        db.execute('DELETE FROM disabled_account WHERE username=?',(username,))
+
+
 def submit_ticket(db, data):
     require(settings(db).get('ordering') == '1','Table ordering is currently closed.')
     table = str(data.get('table','')).strip()
     cart = data.get('cart')
-    require(table.isascii() and table.isdigit() and 1 <= int(table) <= 99,'Enter a table number from 1 to 99.')
+    kiosk = data.get('kiosk') is True
+    service = data.get('service','Dine in') if kiosk else 'Dine in'
+    require(service in ('Dine in','Takeaway'),'Choose dine in or takeaway.')
+    if not kiosk or table:
+        require(table.isascii() and table.isdigit() and len(table)<=2 and 1 <= int(table) <= 99,'Enter a table number from 1 to 99.')
+        table = str(int(table))
     require(isinstance(cart,dict) and 0 < len(cart) <= 30,'Add at least one item.')
     for item, qty in cart.items():
         require(item.isdigit() and type(qty) is int and 1 <= qty <= 20,'Invalid item quantity.')
         require(db.execute('SELECT 1 FROM product WHERE id=? AND active=1',(item,)).fetchone(),'An item is no longer available.')
-    return db.execute('INSERT INTO ticket(created,table_name,cart) VALUES (?,?,?)',(int(time.time()),str(int(table)),json.dumps(cart))).lastrowid
+    return db.execute('INSERT INTO ticket(created,table_name,cart,service) VALUES (?,?,?,?)',(int(time.time()),table,json.dumps(cart),service)).lastrowid
 
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, payload, cookie=None):
@@ -147,8 +199,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200,(ROOT/'index.html').read_bytes())
         elif urlsplit(self.path).path == '/menu':
             self.send(200,(ROOT/'menu.html').read_bytes())
+        elif match := re.fullmatch(r'/product-photo/([0-9]{1,15})',urlsplit(self.path).path):
+            self.send_product_photo(int(match[1]))
         else:
             self.api(False)
+
+    def send_product_photo(self, product_id):
+        with closing(connect()) as db:
+            row = db.execute('SELECT jpeg FROM product_photo JOIN product ON product.id=product_id WHERE product_id=? AND active=1',(product_id,)).fetchone()
+        if not row:
+            return self.send(404,{'error':'Photo not found.'})
+        image = row[0]
+        self.send_response(200)
+        self.send_header('Content-Type','image/jpeg')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Length',str(len(image)))
+        self.end_headers()
+        self.wfile.write(image)
 
     def do_POST(self):
         self.api(True)
@@ -156,18 +224,19 @@ class Handler(BaseHTTPRequestHandler):
     def api(self, write):
         try:
             with closing(connect()) as db, db:
+                target = urlsplit(self.path)
+                path = target.path
                 data = {}
                 if write:
                     require(self.headers.get_content_type() == 'application/json','Use JSON.')
                     length = int(self.headers.get('Content-Length','0'))
-                    require(0 < length <= 32000,'Invalid request size.')
+                    limit = 560000 if path == '/api/product' else 32000
+                    require(0 < length <= limit,'Invalid request size.')
                     data = json.loads(self.rfile.read(length))
                     require(isinstance(data,dict),'Invalid request.')
-                target = urlsplit(self.path)
-                path = target.path
                 if not write and path == '/api/public-menu':
                     profile = settings(db)
-                    products = [dict(r) for r in db.execute('SELECT id,name,category,price,icon FROM product WHERE active=1 ORDER BY id')]
+                    products = [dict(r) for r in db.execute('SELECT id,name,category,price,icon,EXISTS(SELECT 1 FROM product_photo WHERE product_id=id) AS has_photo FROM product WHERE active=1 ORDER BY id')]
                     return self.send(200,{'products':products,'profile':{k:profile.get(k,'') for k in ('name','instagram','facebook','ordering')}})
                 if write and path == '/api/table-order':
                     db.execute('BEGIN IMMEDIATE')
@@ -179,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
                 if write and path == '/api/login':
                     username = str(data.get('username','')).strip().lower()
                     password = data.get('password')
-                    account = db.execute('SELECT * FROM account WHERE username=?',(username,)).fetchone()
+                    account = db.execute('SELECT * FROM account WHERE username=? AND username NOT IN (SELECT username FROM disabled_account)',(username,)).fetchone()
                     if not isinstance(password,str) or len(password)>256 or not account or not hmac.compare_digest(digest(password,account['salt']),account['hash']):
                         return self.send(401,{'error':'Check your username and password.'})
                     token = secrets.token_urlsafe(32)
@@ -187,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute('INSERT INTO session VALUES (?,?,?)',(token,username,int(time.time())+43200))
                     db.commit()
                     return self.send(200,{'ok':True},f'cafe={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200')
-                account = db.execute('SELECT a.username,a.role FROM account a JOIN session s ON s.username=a.username WHERE s.token=? AND s.expires>?',(token,int(time.time()))).fetchone()
+                account = db.execute('SELECT a.username,a.role FROM account a JOIN session s ON s.username=a.username WHERE s.token=? AND s.expires>? AND a.username NOT IN (SELECT username FROM disabled_account)',(token,int(time.time()))).fetchone()
                 if not account:
                     return self.send(401,{'error':'Sign in to continue.'})
                 user, role = account
@@ -219,15 +288,18 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute('DELETE FROM session WHERE token=?',(token,))
                     db.commit()
                     return self.send(200,{'ok':True},'cafe=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+                if not write and path == '/api/tickets':
+                    return self.send(200,{'tickets':pending_tickets(db)})
                 if not write and path == '/api/state':
                     db.execute('BEGIN')
-                    products = [dict(row) for row in db.execute('SELECT * FROM product ORDER BY id')]
+                    products = [dict(row) for row in db.execute('SELECT product.*,EXISTS(SELECT 1 FROM product_photo WHERE product_id=id) AS has_photo FROM product ORDER BY id')]
                     for item in products:
                         item['recipe'] = json.loads(item['recipe']) if manager else {}
                     response = {'user':user,'role':role,'products':[p for p in products if manager or p['active']],
                                 'sales':[order(r) for r in db.execute('SELECT * FROM sale WHERE ? OR cashier=? ORDER BY id DESC',(manager,user))],
-                                'profile':settings(db) if manager else {},
-                                'tickets':[dict(r,cart=json.loads(r['cart'])) for r in db.execute('SELECT * FROM ticket WHERE sale_id IS NULL AND dismissed=0 ORDER BY id')],
+                                'profile':settings(db) if manager else {k:v for k,v in settings(db).items() if k in ('name','receipt_note','receipt_width','card','wallet')},
+                                'staff':[dict(r) for r in db.execute('SELECT a.username,a.role,d.username IS NOT NULL AS disabled FROM account a LEFT JOIN disabled_account d ON d.username=a.username ORDER BY a.username')] if manager else [],
+                                'tickets':pending_tickets(db),
                                 'stock':[dict(r) for r in db.execute('SELECT * FROM stock ORDER BY name')] if manager else [],
                                 'movements':[dict(r) for r in db.execute('SELECT * FROM movement ORDER BY id DESC LIMIT 80')] if manager else []}
                     return self.send(200,response)
@@ -240,10 +312,21 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute('UPDATE ticket SET dismissed=1 WHERE id=? AND sale_id IS NULL',(data.get('id'),))
                     db.commit()
                     return self.send(200,{'ok':True})
+                if write and path == '/api/staff':
+                    if not manager:
+                        return self.send(403,{'error':'Manager access required.'})
+                    db.execute('BEGIN IMMEDIATE')
+                    manage_staff(db,user,data)
+                    db.commit()
+                    return self.send(200,{'ok':True})
                 if write and path == '/api/profile':
                     if not manager:
                         return self.send(403,{'error':'Manager access required.'})
                     profile = {'name':str(data.get('name','')).strip()[:80], 'ordering':'1' if data.get('ordering') == '1' else '0'}
+                    if 'receipt_width' in data:
+                        require(data['receipt_width'] in ('58','80','page'),'Select a valid receipt width.')
+                        profile.update(receipt_width=data['receipt_width'],receipt_note=str(data.get('receipt_note','')).strip()[:160],
+                                       card='1' if data.get('card') == '1' else '0',wallet='1' if data.get('wallet') == '1' else '0')
                     for field in ('instagram','facebook','finedine'):
                         value = str(data.get(field,'')).strip()
                         url = urlsplit(value)
@@ -276,9 +359,20 @@ class Handler(BaseHTTPRequestHandler):
                         require(isinstance(recipe,dict) and all(k in available and type(v) is int and 0 < v <= 100000 for k,v in recipe.items()),'Invalid recipe quantity.')
                         fields = (name,category,price,json.dumps(recipe),int(bool(data.get('active'))))
                         if item_id is None:
-                            db.execute("INSERT INTO product(name,category,price,recipe,active,icon) VALUES (?,?,?,?,?,'☕')",fields)
+                            item_id = db.execute("INSERT INTO product(name,category,price,recipe,active,icon) VALUES (?,?,?,?,?,'☕')",fields).lastrowid
                         else:
                             require(db.execute('UPDATE product SET name=?,category=?,price=?,recipe=?,active=? WHERE id=?',(*fields,item_id)).rowcount==1,'Menu item not found.')
+                        if data.get('photo') is not None:
+                            encoded = data['photo']
+                            require(isinstance(encoded,str) and len(encoded)<=520000,'The photo is too large.')
+                            try:
+                                jpeg = base64.b64decode(encoded,validate=True)
+                            except binascii.Error:
+                                raise ValueError('Invalid photo encoding.')
+                            require(jpeg.startswith(b'\xff\xd8\xff') and jpeg.endswith(b'\xff\xd9'),'Upload a valid photo.')
+                            db.execute('INSERT OR REPLACE INTO product_photo VALUES (?,?)',(item_id,jpeg))
+                        elif data.get('remove_photo') is True:
+                            db.execute('DELETE FROM product_photo WHERE product_id=?',(item_id,))
                     db.commit()
                     return self.send(200,{'ok':True})
                 self.send(404,{'error':'Page not found.'})
@@ -291,14 +385,26 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     parser.add_argument('--host',default='127.0.0.1')
+    parser.add_argument('--lan',action='store_true',help='Listen on the local network for cashier devices')
+    parser.add_argument('--empty',action='store_true',help='Start with an empty menu on a new database')
     args = parser.parse_args()
     DB = database_path()
     manager_password = os.environ.get('CAFE_MANAGER_PASSWORD','')
     cashier_password = os.environ.get('CAFE_CASHIER_PASSWORD','')
-    if not Path(DB).exists():
+    if not DB.exists():
+        if not manager_password and not cashier_password:
+            import sys
+            if sys.stdin.isatty():
+                print('First setup. Choose a password for each account.')
+                manager_password = getpass.getpass('Manager password: ')
+                cashier_password = getpass.getpass('Cashier password: ')
         if min(len(manager_password),len(cashier_password)) < 8 or manager_password == cashier_password:
             parser.error('Set distinct CAFE_MANAGER_PASSWORD and CAFE_CASHIER_PASSWORD values of at least eight characters before first launch.')
     DB.parent.mkdir(parents=True, exist_ok=True)
-    initialize(manager_password,cashier_password)
-    print(f'Café POS listening on http://{args.host}:{args.port}',flush=True)
-    ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()
+    initialize(manager_password,cashier_password,demo=not args.empty)
+    host = '0.0.0.0' if args.lan else args.host
+    with ThreadingHTTPServer((host,args.port),Handler) as httpd:
+        print(f'On this laptop: http://127.0.0.1:{args.port}',flush=True)
+        if args.lan:
+            print(f'On an iPad on the same Wi-Fi: http://<laptop-local-IP>:{args.port}',flush=True)
+        httpd.serve_forever()
